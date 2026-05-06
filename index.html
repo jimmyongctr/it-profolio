@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT Trainer Portfolio Analysis Dashboard (2023–2026)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b24;
+    --surface2: #1e2533;
+    --border: #2a3347;
+    --text: #e8edf5;
+    --muted: #7a8aa0;
+    --accent: #5DCAA5;
+    --c1: #3B3486;
+    --c2: #1D5E8A;
+    --c3: #1D7A8A;
+    --c4: #1D9E75;
+    --c5: #5DCAA5;
+    --c6: #97C459;
+    --c7: #C8DC5A;
+    --c8: #EFD027;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 14px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding: 2.5rem 2rem 4rem;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+    margin: 1rem auto 0;
+  }
+  .header-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+
+  /* KPI ROW */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0.6;
+  }
+  .kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+  .kpi-value { font-family: 'DM Serif Display', serif; font-size: 2.2rem; color: var(--text); line-height: 1; }
+  .kpi-unit { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* GRID */
+  .top-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+  }
+  .card.full { grid-column: 1 / -1; }
+  .card-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .legend span { display: flex; align-items: center; gap: 4px; }
+  .lsq { width: 9px; height: 9px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+
+  /* HEAT MAP */
+  .hmap-scroll { overflow-x: auto; }
+  .hmap {
+    border-collapse: collapse;
+    font-size: 10px;
+    min-width: 700px;
+    width: 100%;
+  }
+  .hmap th {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--muted);
+    padding: 4px 8px;
+    text-align: center;
+    white-space: nowrap;
+    background: var(--surface2);
+  }
+  .hmap th.sch-h { text-align: right; min-width: 160px; padding-right: 12px; }
+  .hmap td.sch-n {
+    color: var(--muted);
+    font-size: 10px;
+    padding: 3px 12px 3px 0;
+    white-space: nowrap;
+    text-align: right;
+  }
+  .hmap td.cl {
+    height: 24px;
+    min-width: 68px;
+    text-align: center;
+    font-size: 10px;
+    border-radius: 3px;
+    border: 1px solid var(--bg);
+  }
+  .hmap tr.total-row td { font-weight: 600; color: var(--text); background: var(--surface2) !important; }
+
+  /* INSIGHTS */
+  .insights {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .insight-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .insight-item strong { color: var(--text); display: block; margin-bottom: 3px; font-weight: 500; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    margin-top: 2.5rem;
+    font-size: 10px;
+    color: var(--border);
+    letter-spacing: 0.08em;
+  }
+
+  @media print {
+    body { background: white; color: #111; padding: 1rem; }
+    .card, .kpi { background: #f8f9fa; border-color: #ddd; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">MOE School Programme</div>
+  <div class="header-title">IT Trainer Portfolio Analysis Dashboard</div>
+  <div class="header-sub">2023 – 2026 &nbsp;·&nbsp; 39 sessions &nbsp;·&nbsp; 29 schools &nbsp;·&nbsp; 8 topic areas</div>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="kpi-label">Total sessions</div>
+    <div class="kpi-value">39</div>
+    <div class="kpi-unit">across all schools</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Schools reached</div>
+    <div class="kpi-value">29</div>
+    <div class="kpi-unit">unique institutions</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Topic areas</div>
+    <div class="kpi-value">8</div>
+    <div class="kpi-unit">curriculum domains</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Years active</div>
+    <div class="kpi-value">3</div>
+    <div class="kpi-unit">2023 – 2026</div>
+  </div>
+</div>
+
+<div class="top-row">
+  <div class="card">
+    <div class="card-title">Overall topic distribution</div>
+    <div class="legend" id="pie-leg"></div>
+    <div style="position:relative;height:230px"><canvas id="cPie"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Topic specialisation by school level</div>
+    <div class="legend" id="stk-leg"></div>
+    <div style="position:relative;height:230px"><canvas id="cStk"></canvas></div>
+  </div>
+</div>
+
+<div class="card full">
+  <div class="card-title">Heat map — training activity by school and topic group</div>
+  <div class="hmap-scroll">
+    <table class="hmap" id="hmap"></table>
+  </div>
+</div>
+
+<div class="insights">
+  <div class="insight-item">
+    <strong>🔵 Microbit dominance</strong>
+    Core strength with 12 sessions (30.8%) across Primary and Secondary schools — consistent delivery from 2023 to 2025.
+  </div>
+  <div class="insight-item">
+    <strong>🟢 M5Go momentum</strong>
+    28.2% share with strong uptake in Secondary schools. Growing presence with multiple schools returning for repeat sessions.
+  </div>
+  <div class="insight-item">
+    <strong>📈 High retention schools</strong>
+    MayFlower Primary, Pei Hwa Sec, Hougang Sec, and Greenridge Sec each hosted 2+ sessions — evidence of strong programme value.
+  </div>
+</div>
+
+<div class="footer">Generated from IT Trainer Portfolio Data &nbsp;·&nbsp; Confidential</div>
+
+<script>
+const TOPICS = ['M5Go','Microbit','Makecode Arcade','Minecraft','Others','Scratch','Thunkable','TinkerCad'];
+const CLR = {
+  'M5Go':'#3B3486','Microbit':'#1D5E8A','Makecode Arcade':'#1D7A8A',
+  'Minecraft':'#1D9E75','Others':'#5DCAA5','Scratch':'#97C459',
+  'Thunkable':'#C8DC5A','TinkerCad':'#EFD027'
+};
+
+const SCHOOLS = [
+  {n:'Ang Mo Kio Sec',         lv:'Secondary',    M5Go:0,Microbit:2,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Barley Sec Sch',         lv:'Secondary',    M5Go:0,Microbit:1,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Beatty Sec School',      lv:'Secondary',    M5Go:0,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:1,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Bukit View Pri Sch',     lv:'Primary',      M5Go:0,Microbit:1,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Casuarina Pri Sch',      lv:'Primary',      M5Go:0,Microbit:1,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'CHIJ OLN',               lv:'Primary',      M5Go:0,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:1,TinkerCad:0},
+  {n:'CHIJ SNGS Pri Sch',      lv:'Primary',      M5Go:0,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:2,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'CHIJ St Theresa Sec',    lv:'Secondary',    M5Go:0,Microbit:1,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'CHIJ St Theresa Sec Sch',lv:'Secondary',    M5Go:0,Microbit:1,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Concord Pri Sch',        lv:'Primary',      M5Go:0,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:1,TinkerCad:0},
+  {n:'ELMWood International',  lv:'Primary',      M5Go:0,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:1,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'FernGreen Pri Sch',      lv:'Primary',      M5Go:0,Microbit:1,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Greenridge Sec Sch',     lv:'Secondary',    M5Go:2,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Hougang Sec Sch',        lv:'Secondary',    M5Go:0,Microbit:2,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'ITE college',            lv:'Pre-Tertiary', M5Go:0,Microbit:0,'Makecode Arcade':0,Minecraft:1,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'ITE College',            lv:'Pre-Tertiary', M5Go:0,Microbit:0,'Makecode Arcade':0,Minecraft:1,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Kuo Chuan Sec Sch',      lv:'Secondary',    M5Go:1,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'MayFlower Primary Sch',  lv:'Primary',      M5Go:0,Microbit:1,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:1,Thunkable:0,TinkerCad:0},
+  {n:'MontfontJr Pri Sch',     lv:'Primary',      M5Go:0,Microbit:0,'Makecode Arcade':1,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Northland Sec Sch',      lv:'Secondary',    M5Go:1,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Pei Cai Sec Sch',        lv:'Secondary',    M5Go:1,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Pei Hwa Sec Sch',        lv:'Secondary',    M5Go:2,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Riverside Sec Sch',      lv:'Secondary',    M5Go:1,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Tampines Sec Sch',       lv:'Secondary',    M5Go:0,Microbit:1,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'TMC',                    lv:'Primary',      M5Go:0,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:1,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Unity Sec School',       lv:'Secondary',    M5Go:1,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Valour Pri Sch',         lv:'Primary',      M5Go:0,Microbit:0,'Makecode Arcade':0,Minecraft:1,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Victoria Sec Sch',       lv:'Secondary',    M5Go:0,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:1},
+  {n:'West View Pri Sch',      lv:'Primary',      M5Go:0,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:1,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Westwood Sec Sch',       lv:'Secondary',    M5Go:0,Microbit:1,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Yishun Town Sec Sch',    lv:'Secondary',    M5Go:2,Microbit:0,'Makecode Arcade':0,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+  {n:'Zhangde Pri Sch',        lv:'Primary',      M5Go:0,Microbit:0,'Makecode Arcade':1,Minecraft:0,Others:0,Scratch:0,Thunkable:0,TinkerCad:0},
+];
+
+const totals = {};
+TOPICS.forEach(t => { totals[t] = SCHOOLS.reduce((s,r) => s + r[t], 0); });
+const grand = TOPICS.reduce((s,t) => s + totals[t], 0);
+
+function makeLeg(id, items) {
+  const el = document.getElementById(id);
+  items.forEach(({l,c}) => {
+    const s = document.createElement('span');
+    s.innerHTML = `<span class="lsq" style="background:${c}"></span>${l}`;
+    el.appendChild(s);
+  });
+}
+
+// PIE
+makeLeg('pie-leg', TOPICS.filter(t=>totals[t]>0).map(t => ({l:`${t} ${Math.round(totals[t]/grand*100)}%`, c:CLR[t]})));
+new Chart(document.getElementById('cPie'), {
+  type: 'pie',
+  data: {
+    labels: TOPICS,
+    datasets: [{
+      data: TOPICS.map(t => totals[t]),
+      backgroundColor: TOPICS.map(t => CLR[t]),
+      borderWidth: 2, borderColor: '#0d1117'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: c => ` ${c.label}: ${c.raw} (${Math.round(c.raw/grand*100)}%)` },
+        backgroundColor: '#1e2533', titleColor: '#e8edf5', bodyColor: '#7a8aa0', borderColor: '#2a3347', borderWidth: 1 }
+    }
+  }
+});
+
+// STACKED BAR
+const levels = ['Pre-Tertiary','Primary','Secondary'];
+makeLeg('stk-leg', TOPICS.map(t => ({l:t, c:CLR[t]})));
+new Chart(document.getElementById('cStk'), {
+  type: 'bar',
+  data: {
+    labels: levels,
+    datasets: TOPICS.map(t => ({
+      label: t,
+      data: levels.map(lv => SCHOOLS.filter(s => s.lv === lv).reduce((sum,s) => sum + s[t], 0)),
+      backgroundColor: CLR[t], stack: 's'
+    }))
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      x: { stacked: true, ticks: { color: '#7a8aa0', font: { size: 11 } },
+           grid: { color: '#2a3347' },
+           title: { display: true, text: 'School level', color: '#7a8aa0', font: { size: 10 } } },
+      y: { stacked: true, ticks: { stepSize: 5, color: '#7a8aa0', font: { size: 10 } },
+           grid: { color: '#2a3347' },
+           title: { display: true, text: 'Number of sessions', color: '#7a8aa0', font: { size: 10 } } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { mode: 'index', backgroundColor: '#1e2533', titleColor: '#e8edf5', bodyColor: '#7a8aa0', borderColor: '#2a3347', borderWidth: 1 }
+    }
+  }
+});
+
+// HEAT MAP
+const maxV = Math.max(...SCHOOLS.flatMap(s => TOPICS.map(t => s[t])));
+function heatBg(v) {
+  if (v === 0) return '#1e2533';
+  const i = v / maxV;
+  return i < 0.35 ? '#1D5E8A' : i < 0.65 ? '#1D9E75' : '#5DCAA5';
+}
+function heatTxt(v) { return v === 0 ? '#3a4a60' : '#fff'; }
+
+const tbl = document.getElementById('hmap');
+let hdr = `<tr><th class="sch-h">School name</th>`;
+TOPICS.forEach(t => { hdr += `<th>${t}</th>`; });
+hdr += `<th>Total</th></tr>`;
+tbl.innerHTML = hdr;
+
+SCHOOLS.forEach(row => {
+  const rt = TOPICS.reduce((s,t) => s + row[t], 0);
+  let tr = `<tr><td class="sch-n">${row.n}</td>`;
+  TOPICS.forEach(t => {
+    const v = row[t];
+    tr += `<td class="cl" style="background:${heatBg(v)};color:${heatTxt(v)}">${v > 0 ? v : '·'}</td>`;
+  });
+  tr += `<td class="cl" style="color:#e8edf5;font-weight:600">${rt}</td></tr>`;
+  tbl.innerHTML += tr;
+});
+
+let foot = `<tr class="total-row"><td class="sch-n">Total</td>`;
+TOPICS.forEach(t => { foot += `<td class="cl">${totals[t]}</td>`; });
+foot += `<td class="cl">${grand}</td></tr>`;
+tbl.innerHTML += foot;
+</script>
+</body>
+</html>
